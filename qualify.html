@@ -253,6 +253,52 @@ root.querySelectorAll('.bp-choice input').forEach(input=>input.addEventListener(
 root.querySelector('#bp-phone').addEventListener('input',data);
 form.addEventListener('submit',e=>e.preventDefault());
 render();
+})();</script><script id="bp-ghl-webhook">(function(){
+var WEBHOOK_URL='https://services.leadconnectorhq.com/hooks/Qgtpr1M4lJ8pqtL6YoAl/webhook-trigger/cd804946-6d6d-4144-ae6f-4b5c562887c3';
+var root=document.getElementById('bp-qualify');
+if(!root)return;
+var form=root.querySelector('#bp-form');
+var next=root.querySelector('#bp-next');
+var steps=root.querySelectorAll('.bp-step');
+if(!form||!next||!steps.length)return;
+var step1Sent=false,completedSent=false;
+var SURVEY=['whats_bothering','previous_spend','travel_origin','start_timeline','treatment_budget'];
+function build(stage){
+  var fd=new FormData(form);
+  var digits=String((root.querySelector('#bp-phone')||{}).value||'').replace(/\D/g,'');
+  var body={};
+  body.full_name=String(fd.get('full_name')||'').trim();
+  body.email=String(fd.get('email')||'').trim();
+  body.phone=digits.length===10?'+1'+digits:'';
+  body.us_state=String(fd.get('us_state')||'');
+  body.best_time_to_call=String(fd.get('best_time_to_call')||'');
+  body.contact_consent=String(fd.get('contact_consent')||'');
+  SURVEY.forEach(function(k){body[k]=stage==='completed'?String(fd.get(k)||''):'';});
+  body.step=stage;
+  return body;
+}
+function send(stage){
+  try{
+    fetch(WEBHOOK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(build(stage)),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+next.addEventListener('click',function(){
+  if(step1Sent)return;
+  setTimeout(function(){
+    if(step1Sent||steps[0].style.display!=='none')return;
+    step1Sent=true;
+    send('step1');
+    try{if(window.fbq)window.fbq('track','Lead');}catch(e){}
+  },0);
+},true);
+var last=root.querySelector('.bp-step[data-name="treatment_budget"]');
+if(last)last.querySelectorAll('input').forEach(function(input){
+  input.addEventListener('change',function(){
+    if(completedSent)return;
+    completedSent=true;
+    send('completed');
+  });
+});
 })();</script></div></div></div></main><footer class="footer"><div class="footer-top"><a aria-label="Body Preserve home" class="brand" href="index.html"><img alt="Body Preserve" class="footer-logo" src="assets/white_logo_dark_background-Photoroom.png"/></a><a href="#top" id="bp-back-to-top">BACK TO TOP ↑</a></div><div class="footer-bottom"><span>3200 N HAYDEN RD, SUITE 275, SCOTTSDALE, AZ 85251</span><a href="tel:+14807882425">(480) 788-2425</a><span>© <span id="year"></span> BODY PRESERVE</span></div></footer><script>document.getElementById('bp-back-to-top')?.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});</script><script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script defer="" src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script><script defer="">
 window.addEventListener('DOMContentLoaded',()=>{
  const header=document.querySelector('.site-header'), menu=document.querySelector('.menu-toggle'),nav=document.querySelector('.nav-pill');
